@@ -12,7 +12,7 @@ const out = join(root, "build", `${pkg.name}-${pkg.version}.vsix`);
 rmSync(join(root, "build"), { recursive: true, force: true });
 mkdirSync(join(stage, "extension", "dist"), { recursive: true });
 
-const { scripts: _scripts, ...manifest } = pkg;
+const { scripts: _scripts, devDependencies: _devDependencies, ...manifest } = pkg;
 writeFileSync(join(stage, "extension", "package.json"), JSON.stringify(manifest, null, 2));
 cpSync(join(root, "dist", "extension.js"), join(stage, "extension", "dist", "extension.js"));
 cpSync(join(root, "README.md"), join(stage, "extension", "README.md"));

@@ -66,10 +66,15 @@ A `bunfig.toml` counts as config only in the workspace folder or above it, becau
 ## Develop
 
 ```sh
+bun install
+bun fmt --check
+bun check
 bun test
 bun run package
 code --install-extension build/bun-fmt-0.1.0.vsix --force
 ```
+
+`bun install` only fetches type definitions. CI runs the same format check, type check and tests on every pull request, then builds the bundle.
 
 `bun run package` builds `dist/extension.js` and packs the `.vsix` by hand, with no `vsce`. It needs a `tar` that can write zip files: the bsdtar that ships with Windows and macOS can, GNU tar cannot. In Git Bash on Windows, GNU tar comes first on the `PATH`, so run the script from PowerShell.
 
