@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new commit on a pull request replaces the run of the one before it. A run
+# on main is never cancelled, so every commit there gets a result.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Every check runs even when an earlier one fails, so one push shows
+      # every problem. --no-script makes sure Bun's own formatter and type
+      # checker run, never a package.json script of the same name.
+      # Each check has a time budget, and going over it fails the job.
+      - name: Format, typecheck, test
+        run: |
+          budget() {
+            local limit=$1 start code took
+            shift
+            start=$(date +%s%N)
+            "$@" && code=0 || code=$?
+            took=$(( ($(date +%s%N) - start) / 1000000 ))
+            echo "'$*' took ${took}ms (budget ${limit}ms)"
+            if [ "$took" -gt "$limit" ]; then
+              echo "::error::'$*' took ${took}ms, over its budget of ${limit}ms"
+              code=1
+            fi
+            return $code
+          }
+          fail=0
+          budget 1000 bun fmt --check --no-script || fail=1
+          budget 5000 bun check --no-script || fail=1
+          budget 30000 bun test || fail=1
+          exit $fail
+
+      - name: Build
+        run: bun run build
