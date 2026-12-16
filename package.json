@@ -1,0 +1,90 @@
+{
+  "name": "bun-fmt",
+  "displayName": "bun fmt",
+  "description": "Format on save with bun fmt instead of Prettier. Reads your Prettier config, .editorconfig and bunfig.toml.",
+  "version": "0.1.0",
+  "publisher": "vxrcel",
+  "author": "kleenpulse",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kleenpulse/bun-fmt-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kleenpulse/bun-fmt-vscode/issues"
+  },
+  "homepage": "https://github.com/kleenpulse/bun-fmt-vscode#readme",
+  "keywords": [
+    "bun",
+    "bun fmt",
+    "formatter",
+    "format on save",
+    "prettier",
+    "oxfmt",
+    "editorconfig",
+    "javascript",
+    "typescript",
+    "css",
+    "json",
+    "markdown"
+  ],
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Formatters"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "bun fmt runs the project's JavaScript config files, such as prettier.config.js."
+    }
+  },
+  "activationEvents": [
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onLanguage:json",
+    "onLanguage:jsonc",
+    "onLanguage:json5",
+    "onLanguage:css",
+    "onLanguage:scss",
+    "onLanguage:less",
+    "onLanguage:html",
+    "onLanguage:vue",
+    "onLanguage:svelte",
+    "onLanguage:markdown",
+    "onLanguage:mdx",
+    "onLanguage:yaml",
+    "onLanguage:graphql"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "bun fmt",
+      "properties": {
+        "bunFmt.path": {
+          "type": "string",
+          "default": "bun",
+          "scope": "machine",
+          "description": "The bun executable to run. Read from user settings only, so a workspace cannot change which program runs."
+        },
+        "bunFmt.argsWithoutConfig": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra bun fmt flags used only when the file has no formatter config (bunfig.toml [fmt], .editorconfig, Prettier or oxfmt config). For example [\"--use-tabs\"]."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "bun build extension.ts --target=node --format=cjs --external vscode --outfile dist/extension.js",
+    "package": "bun run build && bun scripts/package.ts",
+    "test": "bun test"
+  }
+}
